@@ -1,96 +1,337 @@
 <!doctype html>
+<!-- versao: trailer-v5 (2026-12-04): cada slide abre com a introdução animada do vídeo -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Novidades na tecnologia — TV</title>
-<meta name="viewport" content="width=1920">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Novidades na tecnologia</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@700&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
-/* Versão TV: palco fixo de 1920x1080 que encolhe para caber em qualquer tela.
-   Tudo em px, sem unidade moderna, para rodar também em navegador de TV antigo. */
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
-body { font-family: "IBM Plex Sans", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; cursor: none; }
+/* VOICE: o mesmo site de novidades, agora com a introdução do vídeo em cada slide
+   IDEA: stories; cada entrega abre no ANTES, vira para o DEPOIS e fica pronta para leitura
+   PICTURE: a cena animada do vídeo, desenhada em canvas dentro do estágio de cada slide
+   COLOUR and TYPE: gradiente da área (AREAS), Space Grotesk 700 e IBM Plex Sans, iguais ao site
+   LAYOUT: computador em duas colunas (texto | cena e valor); celular em tela cheia, cena em cima */
+:root { --bg: #F2F3F6; --fg: #16171C; --graphite: #23262F; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.45 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid rgba(255, 255, 255, .9); outline-offset: 2px; border-radius: 8px; }
+.palco { min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+.historia { position: relative; width: min(1180px, 100%); height: min(640px, calc(100dvh - 48px)); border-radius: 24px; overflow: hidden; background: var(--graphite); color: #fff; isolation: isolate; box-shadow: 0 30px 80px rgba(20, 22, 40, .28); user-select: none; -webkit-user-select: none; container-type: size; }
+.msg { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; z-index: 6; }
+.msg[hidden] { display: none; }
 
-#palco { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; }
-.slide { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
-  background: linear-gradient(135deg, var(--a, #374151), var(--a2, #111827)); padding: 40px 56px 44px; }
-.slide::before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0;
-  background: radial-gradient(70% 60% at 80% 8%, rgba(255,255,255,.14), rgba(255,255,255,0) 70%); }
-.slide > * { position: relative; }
-
-/* topo */
-.topo { height: 86px; }
-.barras { display: flex; gap: 10px; }
-.seg { flex: 1; height: 8px; border-radius: 8px; background: rgba(255,255,255,.3); overflow: hidden; }
-.seg i { display: block; height: 100%; width: 0; background: #fff; border-radius: 8px; }
-.seg.feito i { width: 100%; }
-.topo .linha { display: flex; align-items: center; gap: 20px; margin-top: 22px; }
-.marca { font: 700 34px/1 "Space Grotesk", sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+/* ---------- barras de progresso e topo ---------- */
+.barras { position: absolute; top: 0; left: 0; right: 0; z-index: 6; display: flex; gap: 6px; padding: calc(14px + env(safe-area-inset-top, 0px)) 24px 0; }
+.seg { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .32); overflow: hidden; }
+.seg i { display: block; height: 100%; width: 0; background: #fff; border-radius: 4px; }
+.topo { position: absolute; top: calc(30px + env(safe-area-inset-top, 0px)); left: 0; right: 0; z-index: 6; display: flex; align-items: center; gap: 14px; padding: 0 24px; pointer-events: none; }
+.marca { font: 700 17px/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: -.01em; white-space: nowrap; }
 .marca span { opacity: .72; }
-.topo .sep { width: 2px; height: 34px; background: rgba(255,255,255,.45); }
-.topo .quem { font-size: 27px; font-weight: 600; opacity: .95; }
-.topo .dir { margin-left: auto; display: flex; gap: 12px; }
-.pil { border: 2px solid rgba(255,255,255,.45); border-radius: 999px; padding: 8px 20px; font-size: 23px; font-weight: 600; white-space: nowrap; }
-.pil.claro { background: rgba(255,255,255,.17); border-color: rgba(255,255,255,0); }
-.pil.sis { background: #fff; color: #16171C; border-color: #fff; }
+.topo .sep { width: 1px; height: 22px; background: rgba(255, 255, 255, .45); }
+.topo .quem { display: grid; gap: 1px; min-width: 0; }
+.topo .quem b { font: 600 13.5px/1.2 "IBM Plex Sans", sans-serif; }
+.topo .quem span { font-size: 12.5px; opacity: .88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.botoes { margin-left: auto; display: flex; gap: 10px; pointer-events: auto; }
+.som { pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .5); background: rgba(0, 0, 0, .2); display: grid; place-items: center; }
+.som svg { width: 18px; height: 18px; }
+.som[aria-pressed="true"] { background: #fff; border-color: #fff; }
+.pausa { pointer-events: auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .5); background: rgba(0, 0, 0, .2); display: grid; place-items: center; }
+.pausa svg { width: 16px; height: 16px; }
 
-.corpo { height: 910px; display: flex; flex-direction: column; }
-.corpo > * { flex: none; }
+/* ---------- slides ---------- */
+.slides { position: absolute; inset: 0; touch-action: none; }
+.slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility .45s; background: linear-gradient(135deg, var(--a, #2A2D38), var(--a2, #08090C)); overflow: hidden; }
+.slide::before { content: ""; position: absolute; inset: 0; background: radial-gradient(70% 60% at 78% 10%, rgba(255, 255, 255, .13), transparent 70%); pointer-events: none; }
+.slide.on { opacity: 1; visibility: visible; z-index: 1; }
 .an { opacity: 0; }
+.pilulas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; align-items: center; }
+.pil { background: rgba(255, 255, 255, .18); border: 1px solid rgba(255, 255, 255, .32); border-radius: 99px; padding: 4px 12px; font: 600 12.5px/1.2 "IBM Plex Sans", sans-serif; letter-spacing: .02em; }
+.pil.claro { background: #fff; color: #111; border-color: #fff; }
+.pil.area { display: inline-flex; gap: 8px; align-items: center; font-weight: 700; }
+.pil.area::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--a, #23262F); flex: none; }
+.lab { display: inline-block; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .5); border-radius: 99px; padding: 5px 12px; font: 700 11px/1.2 "IBM Plex Sans", sans-serif; letter-spacing: .09em; text-transform: uppercase; }
+.painel { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .24); border-radius: 22px; padding: 16px 20px; }
+.btn-claro { background: #fff; color: #14151A; border: 0; border-radius: 99px; padding: 10px 18px; min-height: 44px; font-weight: 600; font-size: 14.5px; position: relative; z-index: 3; }
+.btn-claro:hover { box-shadow: 0 8px 22px rgba(0, 0, 0, .28); }
+.btn-vazado { background: rgba(0, 0, 0, .18); border: 1px solid rgba(255, 255, 255, .6); color: #fff; border-radius: 99px; padding: 10px 18px; min-height: 44px; font-weight: 600; font-size: 14.5px; }
+.btn-vazado:hover { background: rgba(255, 255, 255, .16); }
+.ck { flex: none; width: 24px; height: 24px; border-radius: 50%; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .4); display: grid; place-items: center; margin-top: 1px; }
+.ck svg { width: 13px; height: 13px; }
 
-/* abertura */
-.abertura .corpo { flex-direction: row; align-items: center; gap: 80px; }
-.abertura .hero { width: 620px; flex: none; }
-.abertura .grande { font: 700 268px/.9 "Space Grotesk", sans-serif; letter-spacing: -.02em; padding-left: 10px; }
-.abertura .rotulo { margin-top: 18px; font-size: 40px; font-weight: 600; opacity: .9; }
-.abertura .nesta { flex: 1; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.2); border-radius: 32px; padding: 40px 44px; }
-.abertura .lab { font-size: 23px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
-.abertura ul { list-style: none; margin-top: 26px; display: flex; flex-direction: column; gap: 26px; }
-.abertura li { display: flex; gap: 20px; align-items: flex-start; }
-.abertura li b { display: block; font: 600 34px/1.25 "IBM Plex Sans", sans-serif; }
-.abertura li small { display: block; margin-top: 6px; font-size: 25px; opacity: .72; }
-.abertura li.mais { padding-left: 60px; font-size: 30px; font-weight: 600; opacity: .85; }
-.ck { flex: none; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; }
-.ck svg { width: 24px; height: 24px; }
+/* ---------- abertura ---------- */
+.abertura { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-areas: "bloco hero"; align-items: center; column-gap: 40px; padding: 96px 84px 40px; }
+.abertura .bloco { grid-area: bloco; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
+.abertura h1 { margin: 0; font: 700 clamp(30px, min(4.2cqw, 8cqh), 46px)/1.06 "Space Grotesk", sans-serif; letter-spacing: -.015em; max-width: 18ch; text-wrap: balance; }
+.abertura .lead { margin: 0; font-size: clamp(16px, min(1.7cqw, 3.2cqh), 19px); line-height: 1.45; max-width: 44ch; opacity: .94; }
+.abertura .dica { margin: 0; font-size: 15px; opacity: .8; }
+.nesta { width: 100%; max-width: 50ch; padding: 14px 18px; border-radius: 20px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .2); }
+.nesta ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.nesta li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.3; }
+.nesta li small { display: block; opacity: .72; font-size: 13px; margin-top: 2px; }
+.nesta li.mais { padding-left: 36px; font-weight: 600; opacity: .82; }
+.abertura .hero { grid-area: hero; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+.grande { font: 700 clamp(110px, min(19cqw, 38cqh), 240px)/.85 "Space Grotesk", sans-serif; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 3px rgba(255, 255, 255, .85); text-align: center; white-space: nowrap; }
+.cap { margin-top: 20px; font: 600 clamp(13px, 1.5cqw, 17px)/1.2 "IBM Plex Sans", sans-serif; letter-spacing: .22em; text-transform: uppercase; color: rgba(255, 255, 255, .85); text-align: center; }
+.pecas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; max-width: 320px; }
+.peca { width: 20px; height: 20px; border-radius: 7px; background: rgba(255, 255, 255, .18); border: 1.5px solid rgba(255, 255, 255, .4); opacity: 0; }
+.peca.cheia { background: #fff; border-color: #fff; }
+.comvalor { margin-top: 14px; font: 600 14px/1.3 "IBM Plex Sans", sans-serif; text-align: center; }
 
-/* entrega */
-.feat h2 { font: 700 62px/1.14 "Space Grotesk", sans-serif; letter-spacing: -.015em; height: 148px; overflow: hidden; }
-.faixa { margin-top: 20px; display: flex; align-items: flex-start; gap: 22px; }
-.selo { flex: none; border-radius: 999px; padding: 10px 26px; font-size: 24px; font-weight: 700; letter-spacing: .14em;
-  background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.4); }
-.selo.dep { background: #fff; color: #16171C; border-color: #fff; }
-.frase { font-size: 34px; line-height: 1.3; font-weight: 500; height: 92px; overflow: hidden; padding-top: 4px; }
-.dupla { display: flex; gap: 28px; height: 600px; margin-top: 16px; }
-.cena { display: block; width: 1260px; height: 600px; flex: none; }
-.valorP { flex: 1; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.24); border-radius: 28px;
-  padding: 28px 30px; height: 600px; overflow: hidden; display: flex; flex-direction: column; }
-.valorP .lab { font-size: 21px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .72; }
-.valorP q { display: block; quotes: none; margin-top: 16px; font: 600 31px/1.32 "Space Grotesk", sans-serif; flex: 1; overflow: hidden; }
-.assin { margin-top: 18px; display: flex; align-items: center; gap: 16px; flex: none; }
-.av { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.28) center/cover no-repeat;
-  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 23px; flex: none; }
-.nm { font-size: 27px; font-weight: 600; }
-.cg { font-size: 23px; opacity: .78; }
+/* ---------- uma entrega ---------- */
+.slide.feat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); grid-template-areas: "txt cena"; column-gap: 48px; align-items: center; padding: 86px 64px 40px; }
+.feat .txt { grid-area: txt; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-width: 0; min-height: 0; }
+.feat .pilulas { margin-bottom: 14px; }
+.feat .pil { height: 28px; display: inline-flex; align-items: center; padding: 0 12px; font: 700 12.5px/1 "IBM Plex Sans", sans-serif; letter-spacing: .01em; }
+.feat h2 { margin: 0 0 clamp(12px, 3cqh, 18px); font: 700 clamp(22px, min(2.9cqw, 5.6cqh), 34px)/1.1 "Space Grotesk", sans-serif; letter-spacing: -.015em; max-width: 22ch; text-wrap: balance; }
+.entrega { width: 100%; }
+.entrega p { margin: 10px 0 0; font-size: clamp(15px, min(1.5cqw, 2.9cqh), 17.5px); line-height: 1.45; text-wrap: pretty; }
+.entrega p strong { font-weight: 600; }
+.feat .t-base { margin-top: clamp(14px, 3.4cqh, 22px); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.feat .pub { margin: 0; font: 500 13px/1.2 "IBM Plex Sans", sans-serif; opacity: .78; }
+.feat .pub b { font-weight: 600; }
+.feat .cena { grid-area: cena; display: flex; flex-direction: column; justify-content: center; gap: 14px; min-width: 0; min-height: 0; }
+.estagio { position: relative; flex: 1 1 auto; min-height: 0; max-height: 380px; display: flex; flex-direction: column; border-radius: 24px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .22); overflow: hidden; }
+.selo { display: grid; flex: none; padding: 14px 22px 0; }
+.fase { grid-area: 1 / 1; position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; text-align: center; opacity: 0; }
+.fase .pf { font: 700 11.5px/1 "IBM Plex Sans", sans-serif; letter-spacing: .18em; padding: 7px 16px; border-radius: 99px; background: rgba(0, 0, 0, .32); border: 1px solid rgba(255, 255, 255, .5); }
+.fase.dep .pf { background: #fff; color: #16171C; border-color: #fff; box-shadow: 0 0 0 6px rgba(255, 255, 255, .22); }
+.fase .frase { font-size: clamp(14px, min(1.4cqw, 2.8cqh), 16px); line-height: 1.35; max-width: 46ch; text-wrap: balance; opacity: .8; }
+.fase.dep .frase { font-weight: 600; opacity: 1; }
+.realce { position: absolute; inset: -4px -12px -6px; border-radius: 16px; background: #fff; opacity: 0; z-index: -1; }
+.tela { position: relative; flex: 1 1 auto; min-height: 110px; }
+.tela canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.agua { position: absolute; left: 50%; top: 50%; height: 86%; aspect-ratio: 1; transform: translate(-50%, -50%); opacity: .06; pointer-events: none; }
+.agua svg { width: 100%; height: 100%; }
+.varre { position: absolute; top: 0; bottom: 0; left: -45%; width: 45%; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .3), rgba(255, 255, 255, 0)); opacity: 0; pointer-events: none; z-index: 2; }
+.varre::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: rgba(255, 255, 255, .85); }
+.valorP { flex: none; }
+.valorP q { display: block; quotes: none; margin-top: 10px; font: 600 clamp(14px, min(1.4cqw, 2.7cqh), 17px)/1.32 "Space Grotesk", sans-serif; }
+.valorP .vpo { margin: 10px 0 0; font: 600 clamp(14px, min(1.4cqw, 2.7cqh), 17px)/1.36 "Space Grotesk", sans-serif; }
+.assin { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+.assin .av { width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .45); display: grid; place-items: center; font: 700 15px/1 "Space Grotesk", sans-serif; overflow: hidden; flex: none; }
+.assin .av img { width: 100%; height: 100%; object-fit: cover; }
+.assin .nm { font: 600 14.5px/1.2 "IBM Plex Sans", sans-serif; }
+.assin .cg { font-size: 13px; opacity: .8; margin-top: 2px; }
 
-/* fecho */
-.fecho .corpo { align-items: center; justify-content: center; text-align: center; }
-.marca-g { font: 700 130px/1 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
-.marca-g span { opacity: .72; }
-.chama { margin-top: 26px; font-size: 42px; font-weight: 600; }
-.qr { margin-top: 36px; width: 260px; height: 260px; background: #fff; border-radius: 28px; padding: 16px; }
-.qr svg { display: block; width: 100%; height: 100%; }
-.dica { margin-top: 18px; font-size: 26px; letter-spacing: .04em; opacity: .8; }
+/* ---------- fecho ---------- */
+.fecho { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 96px 32px 40px; }
+.fecho .marca-g { font: 700 clamp(44px, min(7cqw, 13cqh), 84px)/1 "Space Grotesk", sans-serif; letter-spacing: -.01em; }
+.fecho .marca-g span { opacity: .72; }
+.fecho .chama { margin: 20px 0 0; font: 600 clamp(19px, min(2.2cqw, 4.2cqh), 26px)/1.3 "IBM Plex Sans", sans-serif; max-width: 30ch; text-wrap: balance; }
+.fecho .sub { margin: 10px 0 0; font-size: 15px; opacity: .82; max-width: 44ch; text-wrap: balance; }
+.fecho .qr { margin-top: clamp(18px, 3.4cqh, 28px); width: clamp(112px, min(12cqw, 23cqh), 164px); background: #fff; border-radius: 18px; padding: 10px; box-shadow: 0 14px 34px rgba(0, 0, 0, .3); }
+.fecho .qr svg { display: block; width: 100%; height: auto; }
+.fecho .acao { margin-top: clamp(14px, 2.4cqh, 22px); }
+.fecho .acoes { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
-.aviso { display: flex; align-items: center; justify-content: center; font-size: 42px; opacity: .8; }
+/* ---------- setas (computador) ---------- */
+.seta { position: absolute; top: 50%; z-index: 7; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .55); background: rgba(0, 0, 0, .24); backdrop-filter: blur(4px); display: grid; place-items: center; }
+.seta svg { width: 20px; height: 20px; }
+.seta:hover { background: rgba(255, 255, 255, .24); }
+.seta.ant { left: 10px; }
+.seta.prox { right: 10px; }
+
+/* ---------- detalhes (folha) ---------- */
+.fundo { position: fixed; inset: 0; background: rgba(10, 12, 20, .55); z-index: 40; }
+.fundo[hidden], .folha[hidden], .previa[hidden] { display: none; }
+.folha { position: fixed; z-index: 41; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(540px, calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; background: #fff; color: var(--fg); border-radius: 22px; padding: 30px 26px 26px; box-shadow: 0 30px 80px rgba(0, 0, 0, .4); }
+.folha-faixa { position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--a, #23262F); }
+.fechar { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid #D9DBE2; background: #fff; display: grid; place-items: center; }
+.fechar svg { width: 16px; height: 16px; }
+.folha :focus-visible { outline: 3px solid var(--a, #23262F); }
+#folhaPilulas { align-items: center; gap: 8px; margin-bottom: 14px; }
+.folha .pil, .folha .pil.area { height: 34px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; font: 700 14px/1 "IBM Plex Sans", sans-serif; letter-spacing: .01em; background: #ECEDF1; border-color: #ECEDF1; color: #16171C; }
+.folha .pil.claro { background: var(--a, #23262F); border-color: var(--a, #23262F); color: #fff; }
+.folha .pil.area::before { background: #fff; width: 9px; height: 9px; }
+.folha h3 { margin: 4px 36px 10px 0; font: 700 25px/1.15 "Space Grotesk", sans-serif; letter-spacing: -.01em; }
+.folha-detalhe { margin: 0 0 18px; color: #3A3D46; font-size: 16.5px; line-height: 1.55; }
+.folha-lista { margin: 0 0 18px; padding-left: 20px; color: #3A3D46; font-size: 16px; line-height: 1.5; display: grid; gap: 6px; }
+.folha-lista:empty { display: none; }
+.dados { margin: 6px 0 0; display: grid; gap: 0; }
+.dados div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid #ECEDF1; }
+.dados div:last-child { border-bottom: 0; }
+.dados dt { color: #5C5F68; white-space: nowrap; font-size: 13.5px; }
+.dados dd { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.35; }
+.previa { position: fixed; z-index: 30; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px; align-items: center; background: #fff; border: 1px solid #D9DBE2; border-radius: 99px; padding: 5px 6px 5px 12px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0, 0, 0, .12); }
+.previa button { border: 1px solid #D9DBE2; background: #fff; border-radius: 99px; padding: 5px 12px; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.previa button[aria-pressed="true"] { background: #16171C; color: #fff; border-color: #16171C; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--fg); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 14px; z-index: 60; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.toast.on { opacity: 1; }
+@media (min-width: 900px) {
+  .folha { width: min(1020px, calc(100% - 64px)); padding: 30px 32px 26px; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 36px; align-content: start; }
+  .folha > #folhaPilulas { grid-column: 1; grid-row: 1; }
+  .folha > h3 { grid-column: 1; grid-row: 2; margin-right: 0; font-size: 23px; }
+  .folha > #folhaDetalhe { grid-column: 1; grid-row: 3; font-size: 15.5px; line-height: 1.45; margin-bottom: 12px; }
+  .folha > #folhaLista { grid-column: 1; grid-row: 4; align-content: start; margin-bottom: 0; font-size: 14.5px; line-height: 1.42; gap: 4px; }
+  .folha > .dados { grid-column: 2; grid-row: 1 / 5; align-self: start; margin: 0; padding: 8px 20px; background: #F6F7F9; border-radius: 18px; }
+  .dados div { grid-template-columns: 1fr; gap: 3px; border-bottom-color: #E3E5EA; }
+  .dados dt { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+}
+
+@media (min-width: 900px) {
+  .feat .cena { min-height: 0; }
+  .feat .estagio { flex: none; max-height: none; }
+  .feat .tela { flex: none; aspect-ratio: 2.2 / 1; min-height: 0; }
+  .slide.feat { align-items: stretch; }
+  .feat .cena { align-self: center; }
+  .feat .txt { justify-content: flex-start; min-height: 0; }
+  .feat h2 { font-size: clamp(20px, min(2.6cqw, 4.8cqh), 30px); height: 3.3em; display: flex; align-items: center; overflow: hidden; max-width: 24ch; }
+  .feat .entrega { flex: none; background: none; border: 0; border-radius: 0; padding: 0; }
+  .feat .entrega .lab { display: none; }
+  .feat .entrega p { margin-top: 0; height: 4.35em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .feat .valorP { flex: 1 1 0; min-height: 0; overflow: hidden; width: 100%; margin-top: clamp(12px, 3cqh, 20px); padding: 16px 20px; }
+  .feat .valorP q, .feat .valorP .vpo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; }
+  .feat .assin > div:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+  .feat .assin .cg { margin-top: 0; }
+  .feat .assin .cg::before { content: "· "; }
+  .feat .t-base { flex: none; }
+  .feat .assin .av { width: 30px; height: 30px; font-size: 12px; }
+  .feat .assin { margin-top: 10px; }
+}
+@media (min-width: 900px) and (max-height: 700px) {
+  .feat .assin .av { width: 26px; height: 26px; font-size: 11px; }
+  .feat .assin { gap: 9px; }
+  .feat .valorP { padding: 12px 18px; }
+}
+@media (min-width: 900px) and (max-height: 648px) {
+  .feat .valorP q, .feat .valorP .vpo { -webkit-line-clamp: 5; }
+  .feat h2 { height: 2.3em; }
+  .feat .assin { margin-top: 8px; }
+}
+/* ---------- celular: tela cheia, como o vídeo ---------- */
+@media (max-width: 899px) {
+  html, body { overflow: hidden; }
+  .palco { display: block; padding: 0; }
+  .historia { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+  .barras, .topo { padding-left: 18px; padding-right: 18px; }
+  .topo { gap: 10px; }
+  .marca { font-size: 15px; }
+  .topo .sep { height: 18px; }
+  .topo .quem b { font-size: 12.5px; }
+  .topo .quem span { font-size: 11.5px; }
+  .pausa { display: none; }
+  .seta { width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+  .abertura { grid-template-columns: 1fr; grid-template-areas: "hero" "bloco"; align-content: center; row-gap: 20px; padding: calc(74px + env(safe-area-inset-top, 0px)) 22px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .abertura .grande { font-size: clamp(74px, min(31vw, 15dvh), 128px); }
+  .abertura .cap { margin-top: 12px; font-size: 13px; }
+  .pecas { margin-top: 14px; gap: 6px; }
+  .peca { width: 16px; height: 16px; border-radius: 5px; }
+  .comvalor { margin-top: 10px; font-size: 13px; }
+  .abertura h1 { font-size: clamp(26px, 7.6vw, 32px); }
+  .abertura .lead { font-size: 15px; }
+  .nesta { padding: 12px 14px; }
+  .nesta li { font-size: 14px; }
+  .slide.feat { display: flex; flex-direction: column; align-items: stretch; padding: calc(74px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .feat .cena { display: contents; }
+  .estagio { order: 0; flex: 1 1 0; min-height: 110px; max-height: none; border-radius: 20px; margin-bottom: 14px; }
+  .selo { padding: 12px 14px 0; }
+  .fase { gap: 6px; }
+  .fase .pf { font-size: 10.5px; padding: 6px 13px; }
+  .fase .frase { font-size: 13px; }
+  .tela { min-height: 90px; }
+  .feat .txt { display: contents; }
+  .feat .txt > .pilulas { order: 1; }
+  .feat .txt > h2 { order: 2; }
+  .feat .txt > .entrega { order: 3; flex: none; }
+  .valorP { order: 4; margin-top: 10px; flex: none; height: auto; max-height: 44dvh; overflow: hidden; }
+  .feat .txt > .t-base { order: 5; flex: none; }
+  .feat .pilulas { margin-bottom: 8px; gap: 6px; }
+  .feat .pilulas .pil:not(:first-child) { display: none; }
+  .feat .pil { height: 24px; padding: 0 10px; font-size: 11.5px; }
+  .feat h2 { font-size: clamp(20px, 5.8vw, 25px); line-height: 1.14; max-width: none; margin-bottom: 10px; height: 3.42em; display: flex; align-items: center; overflow: hidden; }
+  .painel { padding: 12px 14px; border-radius: 16px; }
+  .lab { font-size: 9.5px; padding: 4px 10px; }
+  .entrega p { margin-top: 8px; font-size: 14px; line-height: 1.4; height: 5.6em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+  .feat .t-base { margin-top: 12px; gap: 12px; }
+  .feat .t-base .btn-claro { min-height: 38px; padding: 7px 16px; font-size: 13.5px; }
+  .feat .pub { font-size: 12px; }
+  .valorP q, .valorP .vpo { margin-top: 8px; font-size: 13.5px; line-height: 1.32; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 9; overflow: hidden; }
+  .assin { margin-top: 6px; gap: 8px; }
+  .assin .av { width: 26px; height: 26px; font-size: 10.5px; }
+  .assin > div:last-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+  .assin .nm { font-size: 12.5px; }
+  .assin .cg { font-size: 12px; margin-top: 0; }
+  .assin .cg::before { content: "· "; }
+  .fecho { padding: calc(80px + env(safe-area-inset-top, 0px)) 22px calc(30px + env(safe-area-inset-bottom, 0px)); }
+  .folha { top: auto; bottom: 0; left: 0; transform: none; width: 100%; max-height: 86dvh; border-radius: 22px 22px 0 0; padding: 22px 20px calc(18px + env(safe-area-inset-bottom, 0px)); animation: sobe .25s ease-out; }
+  #folhaPilulas { margin: 0 44px 12px 0; gap: 6px; }
+  #folhaPilulas .pil:not(:first-child) { display: none; }
+  .folha .pil, .folha .pil.area { height: 26px; padding: 0 10px; font-size: 11.5px; gap: 6px; }
+  .folha h3 { font-size: 19px; line-height: 1.2; margin: 2px 40px 8px 0; }
+  .folha-detalhe { font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+  .folha-lista { font-size: 13px; line-height: 1.45; gap: 5px; padding-left: 18px; margin: 0 0 14px; }
+  .dados div { grid-template-columns: 92px minmax(0, 1fr); gap: 10px; padding: 8px 0; }
+  .dados dt { font-size: 11.5px; }
+  .dados dd { font-size: 13px; line-height: 1.3; }
+  .previa { left: 50%; transform: translateX(-50%); }
+}
+@media (max-width: 899px) and (max-height: 700px) {
+  .entrega .lab { display: none; }
+  .feat .entrega { background: none; border: 0; padding: 0 2px; }
+  .entrega p { margin-top: 0; height: 4.2em; -webkit-line-clamp: 3; }
+  .fase .frase { font-size: 12px; }
+  .estagio { min-height: 150px; }
+  .tela { min-height: 70px; }
+}
+@media (max-width: 899px) and (max-height: 620px) {
+  .fase .frase { display: none; }
+  .estagio { min-height: 112px; }
+}
+@keyframes sobe { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } .folha { animation: none; } }
+
+/* ================= TV: tela cheia, sem controles, sem som ================= */
+html, body { height: 100%; overflow: hidden; background: #000; }
+body { cursor: none; }
+.palco { min-height: 100vh; height: 100vh; padding: 0; display: block; position: relative; }
+/* o quadro é desenhado em 1280x720 e ampliado até encher a tela: a letra cresce junto */
+.historia { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; max-width: none;
+  border-radius: 0; box-shadow: none; transform: translate(-50%, -50%) scale(1.5); transform-origin: 50% 50%; }
+.seta, .pausa, .som, .fechar, #folha, #previa { display: none !important; }
+.t-base .btn-claro { display: none !important; }
+.feat h2 { height: 3.6em; }        /* TV: título comprido cabe inteiro */
 </style>
 </head>
 <body>
-<div id="palco"></div>
+<main class="palco">
+  <section class="historia" id="historia" role="region" aria-roledescription="carrossel" aria-label="Novidades na tecnologia">
+    <div class="barras" id="barras" aria-hidden="true"></div>
+    <header class="topo" id="topo"></header>
+    <div class="slides" id="slides"></div>
+    <button class="seta ant" id="ant" type="button" aria-label="Novidade anterior"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="seta prox" id="prox" type="button" aria-label="Próxima novidade"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <p class="msg" id="msg">Carregando as novidades…</p>
+  </section>
+</main>
+<div class="fundo" id="fundo" hidden></div>
+<section class="folha" id="folha" role="dialog" aria-modal="true" aria-labelledby="folhaTitulo" hidden>
+  <div class="folha-faixa"></div>
+  <button class="fechar" id="fechar" type="button" aria-label="Fechar detalhes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="pilulas" id="folhaPilulas"></div>
+  <h3 id="folhaTitulo"></h3>
+  <p class="folha-detalhe" id="folhaDetalhe"></p>
+  <ul class="folha-lista" id="folhaLista"></ul>
+  <dl class="dados" id="folhaDados"></dl>
+</section>
+<nav class="previa" id="previa" hidden aria-label="Escolher edição de exemplo"></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+window.__DATA = {"fonte": "remoto"};
+window.__SOM = "trilha.mp3";
+</script>
 <script>
 (function () {
   "use strict";
+
+  // cor, cor escura, ícone e nome de cada área de negócio
   var AREAS = {
     "sinistros": ["#4F46E5", "#25207F", "carro", "Eventos"],
     "comercial": ["#1F6FEB", "#0B3C99", "maleta", "Planejamento Comercial"],
@@ -610,302 +851,501 @@ body { font-family: "IBM Plex Sans", system-ui, sans-serif; color: #fff; -webkit
   /* ================= som: a trilha do vídeo em loop e os plins de cada bloco ================= */
   // O navegador só deixa tocar som depois de um toque, clique ou tecla da pessoa. Por isso:
   // 1) a música é baixada e decodificada logo ao abrir, sem tocar (OfflineAudioContext não precisa de toque);
-  /* ================= camada da TV =================
-     Sem interação, sem som, em laço infinito. Cada ciclo dura exatamente
-     CICLO segundos, que é a fatia que a TV corporativa dá para este conteúdo.
-     Os dados vêm do atual.json do site oficial, buscado de novo a cada volta. */
-
-  if (!Element.prototype.append) Element.prototype.append = function () {
-    for (var i = 0; i < arguments.length; i++) {
-      var a = arguments[i];
-      if (a == null) continue;
-      this.appendChild(a.nodeType ? a : document.createTextNode(String(a)));
+  // 2) no primeiro gesto que o navegador aceita (soltar o dedo, clique, tecla), o som liga na hora, já pronto.
+  var SOM = { ctx: null, buf: null, src: null, mestre: null, ligado: true, bt: null, preparo: null };
+  var LOOP_S = 38.4;
+  var ICO_MUDO = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  var ICO_SOM = '<svg viewBox="0 0 24 24" fill="none" stroke="#16171C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#16171C"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+  function lerSom() {
+    var url = window.__SOM || "";
+    if (/^data:/.test(url)) {
+      var bin = atob(url.slice(url.indexOf(",") + 1)), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return Promise.resolve(u8.buffer);
     }
-  };
-  if (!Element.prototype.remove) Element.prototype.remove = function () { if (this.parentNode) this.parentNode.removeChild(this); };
-
-  var CICLO = 180;                 // a TV dá 3 minutos
-  var T_ABERTURA = 12, T_FECHO = 16, ALVO_ENTREGA = 24;
-  var FONTE = "../novidades-primetech/atual.json";   // mesmo servidor, mesma edição do site
-
-  var tv = { ed: null, bruto: "", fila: [], i: 0, t: 0, ultimo: 0, atual: null, barras: null };
-
-  function $(s) { return document.querySelector(s); }
-
-  function medir() {                                  // o palco é fixo 1920x1080 e encolhe para caber na tela
-    var k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    var p = $("#palco");
-    p.style.transform = "scale(" + k + ")";
-    p.style.left = ((window.innerWidth - 1920 * k) / 2) + "px";
-    p.style.top = ((window.innerHeight - 1080 * k) / 2) + "px";
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error("som"); return r.arrayBuffer(); });
   }
-
-  /* ---------- montagem do ciclo ---------- */
-  function montarFila(ed) {
-    var fs = (ed.features || []).filter(function (f) { return f && f.titulo; });
-    var fila = [{ tipo: "abertura", dur: T_ABERTURA }];
-    if (fs.length) {
-      var sobra = CICLO - T_ABERTURA - T_FECHO;
-      var voltas = Math.max(1, Math.round(sobra / (ALVO_ENTREGA * fs.length)));
-      var por = sobra / (voltas * fs.length);
-      for (var v = 0; v < voltas; v++) {
-        for (var i = 0; i < fs.length; i++) fila.push({ tipo: "entrega", f: fs[i], dur: por });
-      }
-    }
-    fila.push({ tipo: "fecho", dur: T_FECHO });
-    return fila;
+  function decodificar(ctx, ab) { return new Promise(function (ok, erro) { var p = ctx.decodeAudioData(ab, ok, erro); if (p && p.then) p.then(ok, erro); }); }
+  function prepararSom() {
+    if (SOM.preparo) return SOM.preparo;
+    SOM.preparo = lerSom().then(function (ab) {
+      var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      var off = OAC ? new OAC(2, 44100, 44100) : null;
+      return off ? decodificar(off, ab) : ab;   // sem OfflineAudioContext, decodifica depois, no contexto de verdade
+    }).then(function (b) { SOM.buf = b; return b; });
+    SOM.preparo.catch(function () { SOM.preparo = null; });
+    return SOM.preparo;
   }
-
-  /* ---------- peças de tela ---------- */
-  function pilula(txt, classe) { return el("span", { class: "pil" + (classe ? " " + classe : ""), text: txt }); }
-
-  function topo(ed, item, pos, total) {
-    var cab = el("div", { class: "topo" });
-    var bar = el("div", { class: "barras" });
-    for (var i = 0; i < total; i++) {
-      var g = el("span", { class: "seg" + (i < pos ? " feito" : "") }, el("i"));
-      bar.append(g);
-    }
-    tv.barras = bar.children[pos] ? bar.children[pos].firstChild : null;
-    cab.append(bar);
-    var linha = el("div", { class: "linha" });
-    linha.append(html('<div class="marca">Prime<span>Tech</span></div>'));
-    linha.append(el("div", { class: "sep" }));
-    linha.append(el("div", { class: "quem", text: "Novidades na tecnologia" }));
-    var dir = el("div", { class: "dir" });
-    if (item.tipo === "entrega") {
-      var f = item.f;
-      dir.append(pilula(f.squad || nomeArea(f.area), "claro"));
-      if (f.tipo) dir.append(pilula(f.tipo));
-      if (f.sistema) dir.append(pilula(f.sistema, "sis"));
-    } else {
-      dir.append(pilula("Período de " + periodoBR(ed), "claro"));
-    }
-    linha.append(dir);
-    cab.append(linha);
-    return cab;
+  function criarContexto() {
+    if (SOM.ctx) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iPhone: toca mesmo com a chave do silencioso
+    var AC = window.AudioContext || window.webkitAudioContext;
+    SOM.ctx = new AC();
+    SOM.mestre = SOM.ctx.createGain(); SOM.mestre.gain.value = 0; SOM.mestre.connect(SOM.ctx.destination);
   }
-
-  function periodoBR(ed) {
-    var p = (ed && ed.periodo) || {};
-    return curta(p.de) + " a " + curta(p.ate);
+  function tocarTrilha() {
+    if (SOM.src || !SOM.ctx || !SOM.buf) return;
+    var go = function (b) {
+      if (SOM.src) return;
+      SOM.buf = b;
+      var sobra = Math.max(0, b.length - Math.round(LOOP_S * b.sampleRate)), ini = Math.min(sobra, 1105) / b.sampleRate;   // pula o atraso do codificador mp3, se o navegador não pular
+      var src = SOM.ctx.createBufferSource(), g = SOM.ctx.createGain();
+      src.buffer = b; src.loop = true; src.loopStart = ini; src.loopEnd = Math.min(b.duration, ini + LOOP_S);
+      g.gain.value = .55; src.connect(g); g.connect(SOM.mestre);
+      src.start(0, ini); SOM.src = src;
+    };
+    if (SOM.buf instanceof ArrayBuffer) decodificar(SOM.ctx, SOM.buf).then(go); else go(SOM.buf);
   }
-  function curta(iso) {
-    if (!iso) return "";
-    var d = new Date(iso);
-    return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2);
+  function rampa(alvo, seg) {
+    var g = SOM.mestre.gain, agora = SOM.ctx.currentTime;
+    g.cancelScheduledValues(agora); g.setValueAtTime(g.value, agora); g.linearRampToValueAtTime(alvo, agora + seg);
   }
-
-  /* ---------- slide de abertura ---------- */
-  function slideAbertura(ed, pos, total) {
-    var n = ed.total == null ? (ed.features || []).length : ed.total;
-    var node = el("div", { class: "slide abertura" });
-    node.style.setProperty("--a", PADRAO[0]); node.style.setProperty("--a2", PADRAO[1]);
-    node.append(topo(ed, { tipo: "abertura" }, pos, total));
-    var corpo = el("div", { class: "corpo" });
-    var esq = el("div", { class: "hero" });
-    esq.append(el("div", { class: "grande", text: String(n) }));
-    esq.append(el("div", { class: "rotulo", text: n === 1 ? "novidade entregue" : "novidades entregues" }));
-    corpo.append(esq);
-    var lista = el("div", { class: "nesta" });
-    lista.append(el("div", { class: "lab", text: "nesta edição" }));
-    var ul = el("ul");
-    var fs = ed.features || [], vistas = fs.slice(0, 3), sobra = fs.length - vistas.length;
-    vistas.forEach(function (f) {
-      ul.append(el("li", {}, tique(), el("span", {}, el("b", { text: f.titulo }), el("small", { text: f.squad || nomeArea(f.area) }))));
+  // iPhones mais antigos: tocar um silêncio num elemento de áudio, dentro do gesto, tira o som do modo que obedece à chave do silencioso
+  var SILENCIO = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+  function destravarMidia() {
+    if (SOM.midiaOk) return;
+    SOM.midiaOk = true;
+    try { var a = new Audio(SILENCIO); a.setAttribute("playsinline", ""); var pr = a.play(); if (pr && pr.catch) pr.catch(function () { SOM.midiaOk = false; }); } catch (e) { SOM.midiaOk = false; }
+  }
+  // chamada sempre de dentro de um gesto da pessoa
+  function acordarSom() {
+    if (!SOM.ligado || state.pausado || document.hidden) return;
+    try {
+      destravarMidia();
+      criarContexto();
+      var p = SOM.ctx.state !== "running" ? SOM.ctx.resume() : null;
+      var seguir = function () {
+        if (!SOM.ligado) return;
+        rampa(1, .35);
+        if (SOM.buf) tocarTrilha(); else prepararSom().then(function () { if (SOM.ligado) tocarTrilha(); }, function () { toast("Não consegui carregar a música."); });
+      };
+      if (p && p.then) p.then(seguir, function () {}); else seguir();
+    } catch (e) {}
+  }
+  function ligarSom() { SOM.ligado = true; marcarSom(); acordarSom(); }
+  function desligarSom() {
+    SOM.ligado = false; marcarSom();
+    if (!SOM.ctx) return;
+    rampa(0, .3);
+    setTimeout(function () { if (!SOM.ligado && SOM.ctx) SOM.ctx.suspend(); }, 350);
+  }
+  function marcarSom() {
+    if (!SOM.bt) return;
+    SOM.bt.innerHTML = SOM.ligado ? ICO_SOM : ICO_MUDO;
+    SOM.bt.setAttribute("aria-pressed", String(SOM.ligado));
+    SOM.bt.setAttribute("aria-label", SOM.ligado ? "Desligar som" : "Ligar som");
+  }
+  // segue a pausa: com o botão de pausa ou com a aba escondida, o som espera
+  function somAcompanha() {
+    if (!SOM.ctx || !SOM.ligado) return;
+    var dormir = state.pausado || document.hidden;
+    if (dormir && SOM.ctx.state === "running") SOM.ctx.suspend();
+    else if (!dormir && SOM.ctx.state !== "running") SOM.ctx.resume().then(function () { rampa(1, .3); tocarTrilha(); }, function () {});
+  }
+  // gestos que o navegador aceita para liberar o som (no celular, o toque libera ao soltar o dedo)
+  function gestoLibera(ev) {
+    if (ev && ev.target && ev.target.closest && ev.target.closest(".som")) return;   // o botão de som cuida de si
+    if (!SOM.ctx || SOM.ctx.state !== "running" || !SOM.src) acordarSom();
+  }
+  // plim, como os acentos do vídeo: seno com harmônicos que morrem rápido
+  function plim(nota) {
+    if (!SOM.ligado || !SOM.ctx || SOM.ctx.state !== "running") return;
+    var c = SOM.ctx, t0 = c.currentTime + .01, f = 440 * Math.pow(2, (nota - 69) / 12);
+    [[1, 1, 4.5], [2, .35, 9], [3, .12, 14]].forEach(function (h) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = "sine"; o.frequency.value = f * h[0];
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.16 * h[1], t0 + .004); g.gain.exponentialRampToValueAtTime(.0001, t0 + 4.6 / h[2]);
+      o.connect(g); g.connect(SOM.mestre); o.start(t0); o.stop(t0 + 4.6 / h[2] + .05);
     });
-    if (sobra > 0) ul.append(el("li", { class: "mais" }, el("span", { text: sobra === 1 ? "e mais uma novidade a seguir" : "e mais " + sobra + " novidades a seguir" })));
-    lista.append(ul);
-    corpo.append(lista);
-    node.append(corpo);
-    var itens = [];
-    entrar(itens, esq, .3, 40); entrar(itens, lista, .9, 40);
-    return { el: node, itens: itens, desenhar: function () {} };
   }
 
-  /* ---------- slide de uma entrega ---------- */
-  function slideEntrega(ed, item, pos, total) {
-    var f = item.f, c = cor(f.area), vid = f.video || {};
-    var node = el("div", { class: "slide feat" });
-    node.style.setProperty("--a", c[0]); node.style.setProperty("--a2", c[1]);
-    node.append(topo(ed, item, pos, total));
-    var corpo = el("div", { class: "corpo" });
-    var tit = el("h2", { text: f.titulo });
-    corpo.append(tit);
-
-    var faixa = el("div", { class: "faixa" });
-    var selo = el("span", { class: "selo", text: "ANTES" });
-    var frase = el("p", { class: "frase", text: vid.antes || "" });
-    faixa.append(selo, frase);
-    corpo.append(faixa);
-
-    var dupla = el("div", { class: "dupla" });
-    var cv = el("canvas", { class: "cena" });
-    dupla.append(cv);
-    var ctx = cv.getContext("2d");
-    var anim = cenaDe(vid.cena);
-
-    var painel = el("div", { class: "valorP" });
-    var v = f.valor || {};
-    painel.append(el("div", { class: "lab", text: v.tipo === "depoimento" ? "depoimento da área" : "valor observado" }));
-    if (v.texto) painel.append(el("q", { text: "“" + v.texto + "”" }));
-    if (v.tipo === "depoimento" && v.autor) {
-      var assin = el("div", { class: "assin" });
-      var av = el("div", { class: "av" });
-      if (v.foto) av.style.backgroundImage = "url(" + v.foto + ")"; else av.textContent = iniciais(v.autor);
-      assin.append(av, el("div", {}, el("div", { class: "nm", text: v.autor }), v.area ? el("div", { class: "cg", text: v.area }) : null));
-      painel.append(assin);
-    }
-    dupla.append(painel);
-    corpo.append(dupla);
-    node.append(corpo);
-
+  /* ================= slides ================= */
+  var ARTIA = { role: "group", "aria-roledescription": "slide" };
+  function slideAbertura(ed) {
+    var todas = ed.features || [], mostradas = agrupar(todas.filter(comValor)), n = ed.total != null ? ed.total : todas.length, per = periodoTxt(ed), nv = mostradas.length;
+    var s = el("article", Object.assign({ class: "slide abertura", "aria-label": "Abertura: " + n + (n === 1 ? " novidade" : " novidades") }, ARTIA));
+    aplicarCor(s, NEUTRO);
     var itens = [];
-    entrar(itens, tit, .25, 34);
-    entrar(itens, faixa, .8, 26);
-    entrar(itens, painel, VIRA + .2, 34);
-
-    var virou = false;
+    var bloco = el("div", { class: "bloco" },
+      entra(itens, el("div", { class: "pilulas" }, per ? el("span", { class: "pil claro", text: "Período de " + per }) : null), .3, 16),
+      entra(itens, el("h1", { text: NOME }), .7),
+      ed.resumo ? entra(itens, el("p", { class: "lead", text: ed.resumo }), 1.2, 18) : null);
+    if (nv) {
+      var ul = el("ul");
+      var vistas = mostradas.slice(0, 3), sobra = mostradas.length - vistas.length;
+      vistas.forEach(function (f, i) { ul.append(entra(itens, el("li", {}, tique(), el("span", {}, f.titulo, el("small", { text: f.squad || nomeArea(f.area) }))), 2.6 + i * .5, 14)); });
+      if (sobra > 0) ul.append(entra(itens, el("li", { class: "mais" }, el("span", { text: sobra === 1 ? "e mais uma novidade nos próximos slides" : "e mais " + sobra + " novidades nos próximos slides" })), 2.6 + vistas.length * .5, 14));
+      bloco.append(entra(itens, el("div", { class: "nesta" }, el("span", { class: "lab", text: "Nesta edição" }), ul), 2.0, 26));
+    } else {
+      bloco.append(entra(itens, el("p", { class: "dica", text: !n ? "Nenhuma novidade neste período." : "Os resultados dessas novidades nas áreas ainda estão sendo acompanhados." }), 2.0, 18));
+    }
+    var grande = el("div", { class: "grande", "aria-hidden": "true", text: "0" });
+    var pecas = el("div", { class: "pecas", "aria-hidden": "true" }), lista = [];
+    for (var i = 0; i < Math.min(n, 40); i++) { var p = el("span", { class: "peca" }); pecas.append(p); lista.push(p); }
+    var m = lista.length;
+    var hero = el("div", { class: "hero" }, grande,
+      entra(itens, el("div", { class: "cap", text: n === 1 ? "Novidade" : "Novidades" }), 1.6, 10), pecas);
+    s.append(bloco, hero);
     return {
-      el: node, itens: itens,
-      desenhar: function (t) {
-        if (!virou && t >= VIRA) {
-          virou = true;
-          selo.textContent = "DEPOIS"; selo.className = "selo dep";
-          frase.textContent = vid.depois || f.chamada || "";
-          encolher(frase, 24);
-        } else if (virou && t < VIRA) {
-          virou = false;
-          selo.textContent = "ANTES"; selo.className = "selo";
-          frase.textContent = vid.antes || "";
-          encolher(frase, 24);
-        }
-        pintar(cv, ctx, function (x) { anim(x, t); });
+      el: s, dur: DUR.abertura,
+      marcas: function () { return [[.6, 72], [1.3, 76], [2.0, 79]]; },
+      desenhar: function (t, modo) {
+        var th = modo === "pronto" ? 99 : t;
+        aplicarItens(itens, th);
+        grande.textContent = String(Math.round(n * suave(faixa(th, .5, 2.6))));
+        grande.style.opacity = trava(faixa(th, .35, .9) * 1.4);
+        lista.forEach(function (p, i) {
+          var e = suave(faixa(th, 2.9 + i * .1, 3.4 + i * .1)), temValor = i >= m - nv, tv = 4.3 + (i - (m - nv)) * .3;
+          p.style.opacity = e;
+          p.classList.toggle("cheia", temValor && th >= tv + .15);
+          var sc = 1 + (temValor ? mola(th, tv, .22, 12, 7) : 0);
+          p.style.transform = "translateY(" + ((1 - e) * 10).toFixed(1) + "px) scale(" + sc.toFixed(3) + ")";
+        });
       }
     };
   }
 
-  /* ---------- slide de encerramento ---------- */
-  function slideFecho(ed, pos, total) {
-    var node = el("div", { class: "slide fecho" });
-    node.style.setProperty("--a", PADRAO[0]); node.style.setProperty("--a2", PADRAO[1]);
-    node.append(topo(ed, { tipo: "fecho" }, pos, total));
-    var corpo = el("div", { class: "corpo" });
-    var m = html('<div class="marca-g">Prime<span>Tech</span></div>');
-    var ch = el("p", { class: "chama", text: "Veja todas as novidades no site" });
-    var qr = el("div", { class: "qr" }, html(QR_SVG));
-    var dica = el("p", { class: "dica", text: "aponte a câmera do celular" });
-    corpo.append(m, ch, qr, dica);
-    node.append(corpo);
+  function slideFeature(f, i, total) {
+    var c = cor(f.area), v = f.valor || {}, dep = v.tipo === "depoimento", vid = f.video || {};
+    var antes = vid.antes || "", depois = vid.depois || f.chamada || "";
+    var s = el("article", Object.assign({ class: "slide feat", "aria-label": "Novidade " + i + " de " + total + ", " + (f.squad || "") }, ARTIA));
+    aplicarCor(s, c);
     var itens = [];
-    entrar(itens, m, .3, 40); entrar(itens, ch, 1.0, 30);
-    entrar(itens, qr, 1.8, 36); entrar(itens, dica, 2.6, 20);
-    return { el: node, itens: itens, desenhar: function () {} };
+    // estágio: o selo ANTES vira DEPOIS e a cena do vídeo roda embaixo
+    var pfDep = el("span", { class: "pf", text: "DEPOIS" }), realce = el("span", { class: "realce" });
+    var fa = el("div", { class: "fase ant" }, el("span", { class: "pf", text: "ANTES" }), antes ? el("span", { class: "frase", text: antes }) : null);
+    var fd = el("div", { class: "fase dep" }, realce, pfDep, depois ? el("span", { class: "frase", text: depois }) : null);
+    var cv = el("canvas", { "aria-hidden": "true" }), ctx = cv.getContext("2d");
+    var agua = el("div", { class: "agua", "aria-hidden": "true" });
+    agua.innerHTML = '<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">' + icone(f.area) + "</svg>";
+    var varre = el("div", { class: "varre", "aria-hidden": "true" });
+    var estagio = el("div", { class: "estagio", role: "img", "aria-label": (antes ? "Antes: " + antes + " " : "") + "Depois: " + depois },
+      el("div", { class: "selo" }, fa, fd), el("div", { class: "tela" }, agua, cv), varre);
+    // texto, na mesma ordem do vídeo
+    var btn = el("button", { class: "btn-claro", type: "button", text: "Ver mais detalhes" });
+    btn.addEventListener("click", function (ev) { ev.stopPropagation(); abrirFeature(f, btn); });
+    var pc = el("p"); marcado(pc, f.chamada || "");
+    var quando = diaMes(f.closedEm) || diaMes(f.publicadoEm);
+    var txt = el("div", { class: "txt" },
+      entra(itens, el("div", { class: "pilulas" }, pilSquad(f), f.tipo ? el("span", { class: "pil", text: f.tipo }) : null, f.sistema ? el("span", { class: "pil", text: f.sistema }) : null), .4, 16, .15),
+      entra(itens, el("h2", { text: f.titulo }), .9, 24, .4),
+      entra(itens, el("div", { class: "painel entrega" }, el("span", { class: "lab", text: "A entrega" }), entra(itens, pc, 3.1, 14, .75)), 2.4, 26, .75),
+      null);
+    var base = entra(itens, el("div", { class: "t-base" }, btn, quando ? el("p", { class: "pub" }, "Concluída em ", el("b", { text: quando })) : null), 1.7, 14, 1.1);
+    var valorP = null;
+    if (comValor(f)) {
+      valorP = el("div", { class: "painel valorP" }, el("span", { class: "lab", text: dep ? "Depoimento da área" : "Valor Observado" }));
+      if (dep) {
+        valorP.append(entra(itens, el("q", { text: "“" + v.texto + "”" }), VIRA + .6, 14));
+        if (v.autor) {
+          var av = el("div", { class: "av", text: iniciais(v.autor).toUpperCase() });
+          if (/^data:image\/(jpeg|png|webp);base64,/.test(String(v.foto || ""))) { var im = el("img", { src: v.foto, alt: "" }); im.addEventListener("error", function () { im.remove(); }); av.append(im); }
+          valorP.append(entra(itens, el("div", { class: "assin" }, av, el("div", {}, el("div", { class: "nm", text: v.autor }), v.area ? el("div", { class: "cg", text: v.area }) : null)), VIRA + 1.4, 12));
+        }
+      } else valorP.append(entra(itens, el("p", { class: "vpo", text: v.texto }), VIRA + .6, 14));
+      entra(itens, valorP, VIRA + .2, 30);
+    }
+    if (valorP) txt.append(valorP);
+    txt.append(base);
+    s.append(el("div", { class: "cena" }, estagio), txt);
+    var anim = cenaDe(vid.cena);
+    return {
+      el: s, dur: DUR.entrega,
+      marcas: function (d) { return [[d ? .15 : .4, 79], [d ? .75 : 2.4, 81], [VIRA, 84]]; },
+      desenhar: function (t, modo) {
+        var th = modo === "pronto" ? 99 : t;
+        aplicarItens(itens, th);
+        var k = suave(trava((th - VIRA) / .6)), aD = trava((k - .45) / .55);
+        fa.style.opacity = trava((th - .3) / .55) * (1 - trava(k * 2.2));
+        fa.style.transform = "translateY(" + (-k * 14).toFixed(1) + "px)";
+        fd.style.opacity = aD;
+        fd.style.transform = "translateY(" + ((1 - k) * 14).toFixed(1) + "px)";
+        pfDep.style.transform = "scale(" + (1 + mola(th, VIRA + .25, .2, 11, 6)).toFixed(3) + ")";
+        realce.style.opacity = (Math.max(0, 1 - Math.max(0, th - VIRA - .8) / 1.4) * aD * .16).toFixed(3);
+        var kv = faixa(th, VIRA - .05, VIRA + .62);
+        varre.style.opacity = kv > 0 && kv < 1 ? Math.sin(kv * Math.PI).toFixed(3) : 0;
+        varre.style.left = (-45 + suave(kv) * 145).toFixed(1) + "%";
+        var tc = semAuto() ? PRONTO : modo === "pronto" ? PRONTO + t : t;
+        pintar(cv, ctx, function (x) { anim(x, tc); });
+      }
+    };
   }
 
-  function encolher(no, piso) {
-    no.style.fontSize = "";
-    var t = parseFloat(getComputedStyle(no).fontSize) || 30;
-    while (no.scrollHeight > no.clientHeight + 1 && t > piso) { t -= 1; no.style.fontSize = t + "px"; }
+  function copiarLink() {
+    function ok() { toast("Link copiado."); }
+    function reserva() {
+      try {
+        var ta = el("textarea", {}); ta.value = SITE_URL; ta.style.cssText = "position:fixed;opacity:0"; document.body.append(ta); ta.select();
+        var deu = document.execCommand("copy"); ta.remove();
+        toast(deu ? "Link copiado." : "Copie o endereço: " + SITE_TXT);
+      } catch (e) { toast("Copie o endereço: " + SITE_TXT); }
+    }
+    try { navigator.clipboard.writeText(SITE_URL).then(ok, reserva); } catch (e) { reserva(); }
   }
-  function ajustar(node) {                         // título, frase e depoimento sempre inteiros
-    var h2 = node.querySelector("h2"); if (h2) encolher(h2, 38);
-    var fr = node.querySelector(".frase"); if (fr) encolher(fr, 24);
-    var pa = node.querySelector(".valorP"), q = pa && pa.querySelector("q");
-    if (pa && q) {
-      q.style.fontSize = "";
-      var t = parseFloat(getComputedStyle(q).fontSize) || 31;
-      while (pa.scrollHeight > pa.clientHeight + 1 && t > 19) { t -= 1; q.style.fontSize = t + "px"; }
+  function slideFecho() {
+    var s = el("article", Object.assign({ class: "slide fecho", "aria-label": "Encerramento" }, ARTIA));
+    aplicarCor(s, NEUTRO);
+    var itens = [];
+    var copiar = el("button", { class: "btn-claro", type: "button", text: "Copiar link" });
+    copiar.addEventListener("click", function (ev) { ev.stopPropagation(); copiarLink(); });
+    var acoes = el("div", { class: "acoes" });
+    var rever = el("button", { class: "btn-vazado", type: "button", text: "Ver desde o início" });
+    rever.addEventListener("click", function (ev) { ev.stopPropagation(); ir(0); });
+    acoes.append(rever);
+    s.append(
+      entra(itens, el("div", { class: "marca-g" }, "Prime", el("span", { text: "Tech" })), .3, 22),
+      entra(itens, el("p", { class: "chama", text: "Compartilhe as novidades com a sua equipe" }), .9, 18),
+      entra(itens, el("div", { class: "qr" }, html(QR_SVG)), 1.6, 16),
+      entra(itens, el("div", { class: "acao" }, copiar), 2.1, 14),
+      entra(itens, acoes, 2.5, 12));
+    return { el: s, dur: DUR.fecho, marcas: function () { return [[.3, 76], [.9, 79], [1.6, 84]]; }, desenhar: function (t, modo) { aplicarItens(itens, modo === "pronto" ? 99 : t); } };
+  }
+
+  /* ================= história ================= */
+  var ICO_PAUSA = '<svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  var ICO_PLAY = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5l11 7-11 7z"/></svg>';
+  function montar(ed) {
+    state.ed = ed;
+    var feats = agrupar((ed.features || []).filter(comValor));
+    state.slides = [slideAbertura(ed)];
+    feats.forEach(function (f, i) { state.slides.push(slideFeature(f, i + 1, feats.length)); });
+    state.slides.push(slideFecho());
+    var box = $("#slides"); box.textContent = "";
+    state.slides.forEach(function (s) { box.append(s.el); });
+    var barras = $("#barras"); barras.textContent = "";
+    state.segs = state.slides.map(function () { var g = el("span", { class: "seg" }, el("i")); barras.append(g); return g.firstChild; });
+    var topo = $("#topo"); topo.textContent = "";
+    var pausa = el("button", { class: "pausa", type: "button", "aria-label": "Pausar" });
+    pausa.innerHTML = state.pausado ? ICO_PLAY : ICO_PAUSA;
+    pausa.addEventListener("click", function (ev) { ev.stopPropagation(); alternarPausa(); });
+    state.pausaBt = pausa;
+    var per = periodoTxt(ed);
+    var somBt = el("button", { class: "som", type: "button" });
+    somBt.addEventListener("click", function (ev) { ev.stopPropagation(); if (SOM.ligado && SOM.ctx && SOM.ctx.state === "running" && SOM.src) desligarSom(); else ligarSom(); });
+    SOM.bt = somBt; marcarSom();
+    topo.append(el("div", { class: "marca" }, "Prime", el("span", { text: "Tech" })), el("span", { class: "sep" }),
+      el("div", { class: "quem" }, el("b", { text: NOME }), el("span", { text: per ? "Período de " + per : "" })), el("div", { class: "botoes" }, somBt, pausa));
+    $("#msg").hidden = true;
+    state.vistos = {};
+    state.idx = 0;
+    entrar();
+  }
+  // o depoimento tem que caber inteiro no painel: encolhe a fonte ate caber
+  function caberValor(el) {
+    var pa = el.querySelector(".valorP"); if (!pa) return;
+    var q = pa.querySelector("q, .vpo"); if (!q) return;
+    q.style.fontSize = ""; q.style.webkitLineClamp = "";
+    if (window.matchMedia && window.matchMedia("(max-width: 899px)").matches) return;   // no celular o painel cresce sozinho
+    q.style.webkitLineClamp = "99";
+    var base = parseFloat(getComputedStyle(q).fontSize) || 17, tam = base, piso = Math.max(11.5, base * .62);
+    while (pa.scrollHeight > pa.clientHeight + 1 && tam > piso) {
+      tam -= .5; q.style.fontSize = tam.toFixed(1) + "px";
+    }
+    if (pa.scrollHeight > pa.clientHeight + 1) {        // nem no menor tamanho coube: corta por linha
+      var lh = parseFloat(getComputedStyle(q).lineHeight) || tam * 1.32;
+      var sobra = pa.scrollHeight - pa.clientHeight;
+      q.style.webkitLineClamp = String(Math.max(2, Math.round(q.clientHeight / lh) - Math.ceil(sobra / lh)));
     }
   }
 
-  function tique() { return html('<span class="ck"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.6l5 5L20 6.6" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'); }
-  function entrar(lista, node, at, dy) { node.classList.add("an"); lista.push({ n: node, at: at, dy: dy }); return node; }
-  function aplicar(lista, t) {
-    lista.forEach(function (it) {
-      var k = trava((t - it.at) / .8), e = 1 - Math.pow(1 - k, 3);
-      it.n.style.opacity = e;
-      it.n.style.transform = "translateY(" + ((1 - e) * it.dy).toFixed(1) + "px)";
+  // um slide visto nesta sessão abre pronto; o primeiro encontro roda a introdução
+  function entrar() {
+    state.vistos = {};                                  // TV: a introdução roda em toda volta
+    state.modo = semAuto() ? "pronto" : "intro";
+    state.vistos[state.idx] = true;
+    state.t = 0;
+    var sl = state.slides[state.idx];
+    state.slides.forEach(function (s, i) {
+      var on = i === state.idx;
+      s.el.classList.toggle("on", on);
+      s.el.setAttribute("aria-hidden", on ? "false" : "true");
+      s.el.querySelectorAll("button").forEach(function (b) { b.tabIndex = on ? 0 : -1; });
+    });
+    requestAnimationFrame(function () { caberValor(sl.el); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { caberValor(sl.el); });
+    if (window.ResizeObserver && !sl.olho) {          // a fonte da web entra depois e muda a conta: refaz quando o painel mudar
+      var alvo = sl.el.querySelector(".valorP");
+      if (alvo) { sl.olho = new ResizeObserver(function () { caberValor(sl.el); }); sl.olho.observe(alvo); }
+    }
+    if (window.matchMedia && window.matchMedia("(max-width: 899px)").matches) {
+      var c2 = sl.el.style.getPropertyValue("--a2");
+      if (c2) {
+        document.documentElement.style.backgroundColor = c2;
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (!tc) { tc = document.createElement("meta"); tc.name = "theme-color"; document.head.appendChild(tc); }
+        tc.content = c2;
+      }
+    }
+    state.segs.forEach(function (g, i) { g.style.width = i < state.idx ? "100%" : "0"; });
+    sl.desenhar(0, state.modo);
+  }
+  window.addEventListener("resize", function () {
+    var sl = state.slides[state.idx]; if (sl) caberValor(sl.el);
+  });
+
+  function ir(i) {
+    var n = state.slides.length;
+    if (!n) return;
+    state.idx = (i + n) % n;
+    entrar();
+  }
+  function parado() { return state.pausado || state.segurando || state.aberta || document.hidden || semAuto(); }
+  function quadro(ts) {
+    var dt = state.ultimo ? Math.min(.1, (ts - state.ultimo) / 1000) : 0;
+    state.ultimo = ts;
+    var sl = state.slides[state.idx];
+    if (sl) {
+      if (!parado()) {
+        var antes = state.t;
+        state.t += dt;
+        if (state.modo === "intro" && sl.marcas) sl.marcas(desktop()).forEach(function (m) { if (antes < m[0] && state.t >= m[0]) plim(m[1]); });
+      }
+      sl.desenhar(Math.min(state.t, sl.dur), state.modo);
+      var g = state.segs[state.idx];
+      if (g) g.style.width = (semAuto() ? 12 : trava(state.t / sl.dur) * 100).toFixed(2) + "%";
+      if (state.t >= sl.dur && !semAuto()) ir(state.idx + 1);
+    }
+    requestAnimationFrame(quadro);
+  }
+  function alternarPausa() {
+    state.pausado = !state.pausado;
+    if (state.pausaBt) {
+      state.pausaBt.innerHTML = state.pausado ? ICO_PLAY : ICO_PAUSA;
+      state.pausaBt.setAttribute("aria-label", state.pausado ? "Continuar" : "Pausar");
+    }
+    somAcompanha();
+  }
+
+  /* ================= detalhes ================= */
+  function abrirFeature(f, abridor) {
+    var c = cor(f.area), fo = $("#folha");
+    fo.style.setProperty("--a", c[0]);
+    var pil = $("#folhaPilulas"); pil.textContent = "";
+    pil.append(pilSquad(f)); if (f.tipo) pil.append(el("span", { class: "pil", text: f.tipo })); if (f.sistema) pil.append(el("span", { class: "pil", text: f.sistema }));
+    $("#folhaTitulo").textContent = f.titulo;
+    marcado($("#folhaDetalhe"), f.chamada || "");
+    var ul = $("#folhaLista"); ul.textContent = "";
+    (f.lista || []).forEach(function (x) { var li = el("li"); marcado(li, x); ul.append(li); });
+    var dl = $("#folhaDados"); dl.textContent = "";
+    [["Squad", f.squad], ["Área", nomeArea(f.area)], respDe(f) || ["", ""], ["Sistema", f.sistema], ["Onde", f.onde], ["Concluída", diaMes(f.closedEm)], ["Publicado", diaMes(f.publicadoEm)]].forEach(function (p) { if (p[1]) dl.append(el("div", {}, el("dt", { text: p[0] }), el("dd", { text: p[1] }))); });
+    state.aberta = true; state.abertaEm = Date.now(); state.abridor = abridor || null;
+    $("#fundo").hidden = false; fo.hidden = false;
+    $("#fechar").focus();
+  }
+  function fecharDetalhes() {
+    if (!state.aberta) return;
+    state.aberta = false;
+    $("#fundo").hidden = true; $("#folha").hidden = true;
+    if (state.abridor && state.abridor.focus) state.abridor.focus();
+  }
+
+  /* ================= toque, mouse e teclado ================= */
+  function ligar() {
+    var area = $("#slides"), x0 = 0, y0 = 0, seguro = false, t = null, ativo = false;
+    area.addEventListener("pointerdown", function (ev) {
+      if (ev.target.closest("button")) return;
+      ativo = true; x0 = ev.clientX; y0 = ev.clientY; seguro = false;
+      clearTimeout(t);
+      t = setTimeout(function () { seguro = true; state.segurando = true; }, 300);   // segurar pausa a barra e a animação
+    });
+    function soltar(ev, cancelou) {
+      if (!ativo) return;
+      ativo = false; clearTimeout(t);
+      var dx = ev.clientX - x0, dy = ev.clientY - y0, estava = seguro;
+      seguro = false; state.segurando = false;
+      if (cancelou || estava) return;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { ir(state.idx + (dx < 0 ? 1 : -1)); return; }
+      if (Math.abs(dx) > 12 || Math.abs(dy) > 12) return;
+      if (window.innerWidth < 900) {   // celular: toque na borda esquerda volta, no resto avança
+        var r = area.getBoundingClientRect();
+        ir(state.idx + ((ev.clientX - r.left) / r.width < .35 ? -1 : 1));
+      }
+    }
+    area.addEventListener("pointerup", function (ev) { soltar(ev, false); });
+    area.addEventListener("pointercancel", function (ev) { soltar(ev, true); });
+    area.addEventListener("pointerleave", function (ev) { if (ativo && ev.pointerType === "mouse") soltar(ev, true); });
+    $("#ant").addEventListener("click", function () { ir(state.idx - 1); });
+    $("#prox").addEventListener("click", function () { ir(state.idx + 1); });
+    $("#fechar").addEventListener("click", fecharDetalhes);
+    $("#fundo").addEventListener("click", function () { if (Date.now() - (state.abertaEm || 0) < 350) return; fecharDetalhes(); });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { fecharDetalhes(); return; }
+      if (state.aberta) { if (ev.key === "Tab") { ev.preventDefault(); $("#fechar").focus(); } return; }
+      if (ev.key === "ArrowRight") { ir(state.idx + 1); ev.preventDefault(); }
+      else if (ev.key === "ArrowLeft") { ir(state.idx - 1); ev.preventDefault(); }
+      else if (ev.key === " " && !(ev.target.closest && ev.target.closest("button"))) { alternarPausa(); ev.preventDefault(); }
     });
   }
 
-  /* ---------- troca de slide ---------- */
-  function construir(item, pos, total) {
-    if (item.tipo === "abertura") return slideAbertura(tv.ed, pos, total);
-    if (item.tipo === "fecho") return slideFecho(tv.ed, pos, total);
-    return slideEntrega(tv.ed, item, pos, total);
+  /* ================= dados ================= */
+  var DADOS = "../novidades-primetech/";              // TV lê a mesma edição do site oficial
+  var CICLO = 180;                                      // a TV dá 3 minutos para este conteúdo
+  function encaixar(ed) {
+    var n = (ed.features || []).filter(function (f) { return f && f.titulo; }).length;
+    DUR.abertura = 12; DUR.fecho = 16;
+    DUR.entrega = n ? Math.min(40, (CICLO - DUR.abertura - DUR.fecho) / n) : 1;
   }
-
-  function entrarNo(i) {
-    var palco = $("#palco");
-    if (tv.atual) { tv.atual.el.remove(); tv.atual = null; }   // um slide por vez: a TV fica horas ligada
-    tv.i = i; tv.t = 0;
-    var item = tv.fila[i];
-    tv.atual = construir(item, i, tv.fila.length);
-    palco.append(tv.atual.el);
-    ajustar(tv.atual.el);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { ajustar(tv.atual.el); });
-    aplicar(tv.atual.itens, 0);
-    tv.atual.desenhar(0);
+  function receber(ed) {
+    var txt = JSON.stringify(ed);
+    if (txt === state.ultimoTxt) return;
+    encaixar(ed);
+    var nova = !state.ed || state.ed.id !== ed.id, idxAntes = state.idx, vistos = state.vistos;
+    state.ultimoTxt = txt;
+    montar(ed);
+    if (!nova) { state.vistos = vistos; state.idx = Math.min(idxAntes, state.slides.length - 1); state.vistos[state.idx] = true; entrar(); }
+    else if (state.eds.length) toast("Chegou uma edição nova.");
+    state.eds[0] = ed;
   }
-
-  function quadro(ts) {
-    if (!tv.ultimo) tv.ultimo = ts;
-    var dt = Math.min(.25, (ts - tv.ultimo) / 1000);
-    tv.ultimo = ts;
-    var item = tv.fila[tv.i];
-    if (item) {
-      tv.t += dt;
-      aplicar(tv.atual.itens, tv.t);
-      tv.atual.desenhar(Math.min(tv.t, item.dur));
-      if (tv.barras) tv.barras.style.width = (trava(tv.t / item.dur) * 100).toFixed(2) + "%";
-      if (tv.t >= item.dur) {
-        if (tv.i + 1 < tv.fila.length) entrarNo(tv.i + 1);
-        else novaVolta();
-      }
-    }
+  function buscar() {
+    var t = "?v=" + Date.now();
+    Promise.all([
+      fetch(DADOS + "atual.json" + t, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("atual"); return r.json(); }),
+      fetch(DADOS + "retirados.json" + t, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
+    ]).then(function (res) {
+      var ed = (res[0] || {}).edicao, fora = (res[1] || {}).itens || [];
+      if (!ed) throw new Error("vazio");
+      ed = Object.assign({}, ed, { features: (ed.features || []).filter(function (f) { return fora.indexOf(f.id) < 0; }) });
+      receber(ed);
+    }).catch(function () { if (!state.ed) { var m = $("#msg"); m.hidden = false; m.textContent = "Não consegui carregar as novidades agora. Tente de novo em instantes."; } });
+  }
+  function iniciar() {
+    ligar();
+    document.addEventListener("visibilitychange", somAcompanha);
+    SOM.ligado = false;                                 // TV fica muda
     requestAnimationFrame(quadro);
-  }
-
-  /* ---------- dados ---------- */
-  function buscar(pronto) {                        // XHR, porque navegador de TV antigo pode não ter fetch
-    var x = new XMLHttpRequest();
-    try {
-      x.open("GET", FONTE + "?v=" + (new Date()).getTime(), true);
-      x.onreadystatechange = function () {
-        if (x.readyState !== 4) return;
-        pronto(x.status >= 200 && x.status < 300 ? x.responseText : null);
-      };
-      x.send();
-    } catch (e) { pronto(null); }
-  }
-
-  function aplicarEdicao(txt) {
-    if (!txt || txt === tv.bruto) return false;
-    var d;
-    try { d = JSON.parse(txt); } catch (e) { return false; }
-    if (!d || !d.edicao) return false;
-    tv.bruto = txt; tv.ed = d.edicao; tv.fila = montarFila(tv.ed);
-    return true;
-  }
-
-  function novaVolta() {
-    buscar(function (txt) { aplicarEdicao(txt); entrarNo(0); });
-  }
-
-  /* ---------- partida ---------- */
-  medir();
-  window.addEventListener("resize", medir);
-  buscar(function (txt) {
-    if (!aplicarEdicao(txt)) {
-      $("#palco").append(el("div", { class: "slide aviso" }, el("p", { text: "Sem conexão com a edição" })));
-      setTimeout(function () { location.reload(); }, 60000);
+    var fonte = window.__DATA && window.__DATA.fonte;
+    if (fonte === "embutido") {
+      var eds = window.__DATA.edicoes || [], barra = $("#previa");
+      if (eds.length > 1) {
+        barra.hidden = false;
+        eds.forEach(function (e, i) {
+          var b = el("button", { type: "button", "aria-pressed": String(i === 0), text: e.previa || e.id });
+          b.addEventListener("click", function () { [].forEach.call(barra.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", "false"); }); b.setAttribute("aria-pressed", "true"); state.ultimoTxt = ""; state.ed = null; montar(e); });
+          barra.append(b);
+        });
+      }
+      state.eds = eds;
+      if (eds.length) montar(eds[0]);
       return;
     }
-    entrarNo(0);
-    requestAnimationFrame(quadro);
-  });
-
+    buscar();
+    setInterval(buscar, 10 * 60 * 1000);
+  }
+  document.addEventListener("DOMContentLoaded", iniciar);
+})();
+</script>
+<script>
+// ampliação do quadro: encaixa 1280x720 na tela da TV, seja ela qual for
+(function () {
+  function medir() {
+    var h = document.querySelector(".historia");
+    if (!h) return;
+    var k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    h.style.transform = "translate(-50%, -50%) scale(" + k + ")";
+  }
+  medir();
+  window.addEventListener("resize", medir);
+  setTimeout(medir, 500);
 })();
 </script>
 </body>
