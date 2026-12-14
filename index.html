@@ -293,8 +293,8 @@ html, body { height: 100%; overflow: hidden; background: #000; }
 body { cursor: none; }
 .palco { min-height: 100vh; height: 100vh; padding: 0; display: block; position: relative; }
 /* o quadro é desenhado em 1280x720 e ampliado até encher a tela: a letra cresce junto */
-.historia { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; max-width: none;
-  border-radius: 0; box-shadow: none; transform: translate(-50%, -50%) scale(1.5); transform-origin: 50% 50%; }
+.historia { position: absolute; left: 50%; top: 50%; width: 1180px; height: 664px; max-width: none;
+  border-radius: 0; box-shadow: none; transform: translate(-50%, -50%) scale(1.63); transform-origin: 50% 50%; }
 .seta, .pausa, .som, .fechar, #folha, #previa { display: none !important; }
 .t-base .btn-claro { display: none !important; }
 .feat h2 { height: 3.6em; }        /* TV: título comprido cabe inteiro */
@@ -1340,7 +1340,7 @@ window.__SOM = "trilha.mp3";
   function medir() {
     var h = document.querySelector(".historia");
     if (!h) return;
-    var k = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    var k = Math.min(window.innerWidth / 1180, window.innerHeight / 664);
     h.style.transform = "translate(-50%, -50%) scale(" + k + ")";
   }
   medir();
